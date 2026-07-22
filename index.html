@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f4f3ee" />
+    <title>静笺 · 公众号排版器</title>
+    <meta name="description" content="为呼吸、冥想与身心疗愈内容设计的公众号排版工具。" />
+    <script>
+      (() => {
+        const saved = localStorage.getItem('jingjian-ui-theme');
+        const theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.uiTheme = theme;
+      })();
+    </script>
+    <link rel="preconnect" href="https://images.unsplash.com" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="静笺公众号排版器">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="brand-name">静笺</span>
+          <span class="brand-subtitle">公众号排版器</span>
+        </div>
+
+        <nav class="view-switcher" aria-label="工作区视图">
+          <button class="view-tab active" data-view="edit">编辑</button>
+          <button class="view-tab" data-view="preview">预览</button>
+          <button class="view-tab" data-view="themes">主题</button>
+        </nav>
+
+        <div class="top-actions">
+          <span class="save-state"><span class="save-dot"></span><span id="saveText">已自动保存</span></span>
+          <button class="icon-button" id="uiThemeButton" type="button" title="切换深色模式" aria-label="切换深色模式" aria-pressed="false">
+            <i data-lucide="moon"></i>
+          </button>
+          <button class="icon-button" id="historyButton" type="button" title="历史版本" aria-label="打开历史版本">
+            <i data-lucide="history"></i>
+          </button>
+          <button class="copy-button" id="copyButton" type="button">
+            <i data-lucide="copy"></i>
+            <span>复制到公众号</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <section class="editor-panel panel" data-panel="edit">
+          <div class="panel-heading">
+            <div>
+              <span class="eyebrow">CONTENT</span>
+              <h1>写下此刻</h1>
+            </div>
+            <div class="template-wrap">
+              <button class="quiet-button" id="templateButton" type="button" aria-expanded="false">
+                <i data-lucide="layout-template"></i>
+                内容模板
+                <i data-lucide="chevron-down"></i>
+              </button>
+              <div class="template-menu" id="templateMenu" role="menu">
+                <button type="button" data-template="breath"><span>01</span><b>三分钟呼吸</b><small>练习引导</small></button>
+                <button type="button" data-template="sleep"><span>02</span><b>睡前冥想</b><small>晚间陪伴</small></button>
+                <button type="button" data-template="emotion"><span>03</span><b>情绪照见</b><small>疗愈随笔</small></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="format-toolbar" aria-label="文本格式工具栏">
+            <button type="button" data-format="heading" title="一级标题" aria-label="一级标题"><b>H1</b></button>
+            <button type="button" data-format="subheading" title="二级标题" aria-label="二级标题"><b>H2</b></button>
+            <span class="tool-separator"></span>
+            <button type="button" data-format="bold" title="加粗" aria-label="加粗"><i data-lucide="bold"></i></button>
+            <button type="button" data-format="quote" title="引用" aria-label="引用"><i data-lucide="text-quote"></i></button>
+            <button type="button" data-format="list" title="无序列表" aria-label="无序列表"><i data-lucide="list"></i></button>
+            <button type="button" data-format="divider" title="分隔线" aria-label="分隔线"><i data-lucide="minus"></i></button>
+            <button type="button" data-format="link" title="插入链接" aria-label="插入链接"><i data-lucide="link"></i></button>
+            <button type="button" data-format="image" title="插入图片" aria-label="插入图片"><i data-lucide="image"></i></button>
+          </div>
+
+          <textarea id="markdownInput" spellcheck="false" aria-label="Markdown 编辑器"></textarea>
+
+          <footer class="editor-footer">
+            <span><i data-lucide="cloud"></i> 内容仅保存在当前浏览器</span>
+            <div><span id="wordCount">0 字</span><span id="readTime">约 1 分钟</span></div>
+          </footer>
+        </section>
+
+        <section class="preview-panel panel" data-panel="preview">
+          <div class="preview-toolbar">
+            <div class="preview-label">
+              <span class="eyebrow">WECHAT PREVIEW</span>
+              <span class="device-note">375 PX</span>
+            </div>
+            <div class="preview-tools">
+              <button class="icon-button" id="focusButton" type="button" title="专注预览" aria-label="专注预览">
+                <i data-lucide="maximize-2"></i>
+              </button>
+            </div>
+          </div>
+          <div class="preview-stage">
+            <article class="wechat-article" id="previewContent" aria-live="polite"></article>
+          </div>
+        </section>
+
+        <aside class="themes-panel panel" data-panel="themes">
+          <div class="panel-heading theme-heading">
+            <div>
+              <span class="eyebrow">MOOD & STYLE</span>
+              <h2>选择气息</h2>
+            </div>
+            <span class="theme-count">9 款</span>
+          </div>
+
+          <div class="theme-list" id="themeList">
+            <div class="theme-group-label"><span>冥想场景</span><small>05</small></div>
+            <button class="theme-card active" type="button" data-theme="mist">
+              <span class="theme-scene mist-scene"><i></i><i></i><i></i></span>
+              <span class="theme-info"><b>晨雾呼吸</b><small>清醒 · 留白 · 松弛</small></span>
+              <span class="theme-check"><i data-lucide="check"></i></span>
+            </button>
+            <button class="theme-card" type="button" data-theme="forest">
+              <span class="theme-scene forest-scene"><i></i><i></i><i></i></span>
+              <span class="theme-info"><b>松林冥想</b><small>沉静 · 自然 · 深绿</small></span>
+              <span class="theme-check"><i data-lucide="check"></i></span>
+            </button>
+            <button class="theme-card" type="button" data-theme="moon">
+              <span class="theme-scene moon-scene"><i></i><i></i><i></i></span>
+              <span class="theme-info"><b>月下静心</b><small>夜色 · 安眠 · 靛蓝</small></span>
+              <span class="theme-check"><i data-lucide="check"></i></span>
+            </button>
+            <button class="theme-card" type="button" data-theme="sunset">
+              <span class="theme-scene sunset-scene"><i></i><i></i><i></i></span>
+              <span class="theme-info"><b>暖光疗愈</b><small>温柔 · 陪伴 · 珊瑚</small></span>
+              <span class="theme-check"><i data-lucide="check"></i></span>
+            </button>
+            <button class="theme-card" type="button" data-theme="ink">
+              <span class="theme-scene ink-scene"><i></i><i></i><i></i></span>
+              <span class="theme-info"><b>素纸禅意</b><small>克制 · 东方 · 墨色</small></span>
+              <span class="theme-check"><i data-lucide="check"></i></span>
+            </button>
+            <div class="theme-group-label"><span>通用表达</span><small>04</small></div>
+            <button class="theme-card" type="button" data-theme="orange">
+              <span class="theme-scene orange-scene"><i></i><i></i><i></i></span>
+              <span class="theme-info"><b>元气橙</b><small>明快 · 节奏 · 活力</small></span>
+              <span class="theme-check"><i data-lucide="check"></i></span>
+            </button>
+            <button class="theme-card" type="button" data-theme="blue">
+              <span class="theme-scene blue-scene"><i></i><i></i><i></i></span>
+              <span class="theme-info"><b>晴川蓝</b><small>清爽 · 理性 · 专业</small></span>
+              <span class="theme-check"><i data-lucide="check"></i></span>
+            </button>
+            <button class="theme-card" type="button" data-theme="red">
+              <span class="theme-scene red-scene"><i></i><i></i><i></i></span>
+              <span class="theme-info"><b>胭脂红</b><small>人文 · 叙事 · 雅致</small></span>
+              <span class="theme-check"><i data-lucide="check"></i></span>
+            </button>
+            <button class="theme-card" type="button" data-theme="mono">
+              <span class="theme-scene mono-scene"><i></i><i></i><i></i></span>
+              <span class="theme-info"><b>简报黑</b><small>极简 · 通用 · 清晰</small></span>
+              <span class="theme-check"><i data-lucide="check"></i></span>
+            </button>
+          </div>
+
+          <section class="breath-tool" aria-labelledby="breathTitle">
+            <div class="breath-topline">
+              <div><span class="eyebrow">PAUSE</span><h3 id="breathTitle">写作间隙，呼吸一下</h3></div>
+              <span id="breathTime">1:00</span>
+            </div>
+            <div class="breath-track"><span id="breathProgress"></span></div>
+            <button id="breathButton" type="button"><i data-lucide="play"></i><span>开始一分钟呼吸</span></button>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <dialog id="historyDialog" class="history-dialog">
+      <header><div><span class="eyebrow">LOCAL ARCHIVE</span><h2>历史版本</h2></div><button class="icon-button" id="closeHistory" aria-label="关闭"><i data-lucide="x"></i></button></header>
+      <div id="historyList" class="history-items"></div>
+    </dialog>
+
+    <div class="focus-overlay" id="focusOverlay" aria-hidden="true">
+      <button class="icon-button focus-close" id="focusClose" aria-label="退出专注预览"><i data-lucide="x"></i></button>
+      <article class="wechat-article" id="focusContent"></article>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
